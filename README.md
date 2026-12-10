@@ -14,3 +14,8 @@ Also here is my finals schedule:
 So I want to get most of the things done by 12/12 because I gotta study. If we don't finish by then, I still have time after my first wave. Put your own final schedule and when you can work on the project here so I know.
 
 Let me know if you need help. We can call or whatever. Better than being stuck or doing something wrong.
+
+### Ethan Final Schedule 
+1 Final on 12/16
+1 Final on 12/17
+1 Final on 12/18
