@@ -1,6 +1,8 @@
 from pathlib import Path
 
 SEED = 123
+N_FOLDS = 5
+FOLD_COL = "fold"
 
 DATA_DIR = Path("../data")
 FIGURES_DIR = Path("../report/figures")
@@ -34,5 +36,20 @@ CAT_COVS = [
     "marstat_age17",
 ]
 COVARIATES = NUM_COVS + CAT_COVS
-EXTRA_OUTCOMES = ["prop_Employed", "prop_Out of labor force"]
+
+EXTRA_PROP_OUTCOMES = [
+    "prop_Employed",
+    "prop_Out of labor force",
+    "prop_Not working (unclear if unemployed or NILF)",
+    "prop_Active military",
+]
+EXTRA_WEEKS_OUTCOMES = [
+    "weeks_Unemployed",
+    "weeks_Employed",
+    "weeks_Out of labor force",
+    "weeks_Not working (unclear if unemployed or NILF)",
+    "weeks_Active military",
+]
+EXTRA_OUTCOMES = EXTRA_PROP_OUTCOMES + EXTRA_WEEKS_OUTCOMES
+
 KEEP_COLS = ["ID", OUTCOME, TREATMENT] + COVARIATES + EXTRA_OUTCOMES
