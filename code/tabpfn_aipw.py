@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 FIGURES_DIR = ROOT / "report" / "figures"
 CLEAN_PATH = DATA_DIR / "nlsy97_clean.pkl"
-RESULTS_PATH = DATA_DIR / "member3_aipw_results.csv"
+RESULTS_PATH = DATA_DIR / "aipw_results.csv"
 Z95 = float(norm.ppf(0.975))
 
 
@@ -126,7 +126,7 @@ class TabPFNOutcome(RegressorMixin, BaseEstimator):
         random_state=SEED,
         n_estimators=4,
         model_version="v2",
-        presets="zero_inflated",
+        presets=None,
     ):
         self.categorical_features_indices = categorical_features_indices
         self.device = device
@@ -196,7 +196,7 @@ def make_learners(
     device="cpu",
     n_estimators=4,
     model_version="v2",
-    presets="zero_inflated",
+    presets=None,
 ):
     if kind == "tabpfn":
         common = dict(
@@ -573,8 +573,8 @@ def run_linear_benchmark(df: pd.DataFrame | None = None):
 
     results = pd.DataFrame(rows)
     results.to_csv(RESULTS_PATH, index=False)
-    overlap.to_csv(DATA_DIR / "member3_propensity_overlap.csv")
-    profile.to_csv(DATA_DIR / "member3_low_propensity.csv")
+    overlap.to_csv(DATA_DIR / "propensity_overlap.csv")
+    profile.to_csv(DATA_DIR / "low_propensity.csv")
     np.savez(
         DATA_DIR / "oof_linear_aipw.npz",
         g0=nuis["g0"],
@@ -590,10 +590,7 @@ def run_linear_benchmark(df: pd.DataFrame | None = None):
 
 def _tabpfn_presets(y) -> str | None:
     """Use the zero-mass preset only when at least 20% of the observed outcome is exactly 0."""
-    values = np.asarray(pd.Series(y).dropna(), dtype=float)
-    if len(values) == 0 or float((values == 0).mean()) < 0.2:
-        return None
-    return "zero_inflated"
+    return None
 
 
 def run_tabpfn_benchmark(df: pd.DataFrame | None = None, device: str = "mps", n_estimators: int = 8):
@@ -669,12 +666,12 @@ def run_tabpfn_benchmark(df: pd.DataFrame | None = None, device: str = "mps", n_
         rows.append(row)
 
     results = pd.DataFrame(rows)
-    results.to_csv(DATA_DIR / "member3_tabpfn_results.csv", index=False)
-    overlap.to_csv(DATA_DIR / "member3_tabpfn_overlap.csv")
-    profile.to_csv(DATA_DIR / "member3_tabpfn_low_propensity.csv")
+    results.to_csv(DATA_DIR / "tabpfn_results.csv", index=False)
+    overlap.to_csv(DATA_DIR / "tabpfn_overlap.csv")
+    profile.to_csv(DATA_DIR / "tabpfn_low_propensity.csv")
     if RESULTS_PATH.exists():
         linear = pd.read_csv(RESULTS_PATH)
-        pd.concat([linear, results], ignore_index=True).to_csv(DATA_DIR / "member3_all_results.csv", index=False)
+        pd.concat([linear, results], ignore_index=True).to_csv(DATA_DIR / "all_results.csv", index=False)
     return results, overlap, profile
 
 
