@@ -29,6 +29,7 @@ from config import (
     OUTCOME,
     SEED,
     TREATMENT,
+    CLIP,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,6 @@ DATA_DIR = ROOT / "data"
 FIGURES_DIR = ROOT / "report" / "figures"
 CLEAN_PATH = DATA_DIR / "nlsy97_clean.pkl"
 RESULTS_PATH = DATA_DIR / "member3_aipw_results.csv"
-CLIP = 0.01
 Z95 = float(norm.ppf(0.975))
 
 
@@ -250,6 +250,11 @@ def aipw_from_nuisance(y, a, g0, g1, propensity, clip: float = CLIP) -> dict:
     }
 
 
+def ipw_from_nuisance(y, a, propensity, clip=CLIP):
+    e = np.clip(propensity, clip, 1 - clip)
+    return np.mean((y * a) / e - (y * (1 - a)) / (1 - e))
+
+
 def fit_doubleml(X, y, a, fold_ids, ml_g, ml_m, clip: float = CLIP):
     frame = pd.DataFrame(np.asarray(X, dtype=float), columns=[f"x{i}" for i in range(X.shape[1])])
     frame["y"] = np.asarray(y, dtype=float)
@@ -326,12 +331,7 @@ def summarize_fit(model, y, a, label: str, outcome: str) -> dict:
         "manual_se": manual["se"],
         "n_clipped": manual["n_clipped"],
         "gformula": float(np.mean(nuis["g1"] - nuis["g0"])),
-        "ipw": float(
-            np.mean(
-                a * y / np.clip(nuis["propensity_raw"], CLIP, 1 - CLIP)
-                - (1 - a) * y / (1 - np.clip(nuis["propensity_raw"], CLIP, 1 - CLIP))
-            )
-        ),
+        "ipw": float(ipw_from_nuisance(y, a, nuis["propensity_raw"])),
         **losses,
     }
     return row, nuis
