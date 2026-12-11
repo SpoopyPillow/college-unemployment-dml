@@ -4,7 +4,10 @@ SEED = 123
 N_FOLDS = 5
 FOLD_COL = "fold"
 
-DATA_DIR = Path("../data")
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+RESULTS_DIR = ROOT / "results"
+TABPFN_RESULTS_DIR = RESULTS_DIR / "tabpfn"
 FIGURES_DIR = Path("../report/figures")
 RAW_DATA_PATH = DATA_DIR / "stat486_nlsy97_employment.csv"
 CLEAN_DATA_PATH = DATA_DIR / "nlsy97_clean.pkl"

@@ -20,8 +20,10 @@ import doubleml as dml
 from doubleml.utils import PSProcessorConfig
 
 from config import (
-    CAT_COVS,
     CLEAN_DATA_PATH,
+    TABPFN_RESULTS_DIR,
+    FIGURES_DIR,
+    CAT_COVS,
     EXTRA_PROP_OUTCOMES,
     EXTRA_WEEKS_OUTCOMES,
     FOLD_COL,
@@ -32,16 +34,12 @@ from config import (
     CLIP,
 )
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
-FIGURES_DIR = ROOT / "report" / "figures"
-CLEAN_PATH = DATA_DIR / "nlsy97_clean.pkl"
-RESULTS_PATH = DATA_DIR / "aipw_results.csv"
+RESULTS_PATH = TABPFN_RESULTS_DIR / "aipw_results.csv"
 Z95 = float(norm.ppf(0.975))
 
 
 def load_analysis_sample() -> pd.DataFrame:
-    path = CLEAN_PATH if CLEAN_PATH.exists() else Path(CLEAN_DATA_PATH)
+    path = CLEAN_DATA_PATH
     if not path.exists():
         raise FileNotFoundError(f"Cleaned dataset not found at {path}. Run 01_preprocessing.ipynb first.")
     return pd.read_pickle(path)
@@ -573,10 +571,10 @@ def run_linear_benchmark(df: pd.DataFrame | None = None):
 
     results = pd.DataFrame(rows)
     results.to_csv(RESULTS_PATH, index=False)
-    overlap.to_csv(DATA_DIR / "propensity_overlap.csv")
-    profile.to_csv(DATA_DIR / "low_propensity.csv")
+    overlap.to_csv(TABPFN_RESULTS_DIR / "propensity_overlap.csv")
+    profile.to_csv(TABPFN_RESULTS_DIR / "low_propensity.csv")
     np.savez(
-        DATA_DIR / "oof_linear_aipw.npz",
+        TABPFN_RESULTS_DIR / "oof_linear_aipw.npz",
         g0=nuis["g0"],
         g1=nuis["g1"],
         propensity_raw=nuis["propensity_raw"],
@@ -617,7 +615,7 @@ def run_tabpfn_benchmark(df: pd.DataFrame | None = None, device: str = "mps", n_
     overlap = overlap_table(nuis["propensity_raw"], treatment)
     profile = low_propensity_profile(df, nuis["propensity_raw"])
     np.savez(
-        DATA_DIR / "oof_tabpfn_aipw.npz",
+        TABPFN_RESULTS_DIR / "oof_tabpfn_aipw.npz",
         g0=nuis["g0"],
         g1=nuis["g1"],
         propensity_raw=nuis["propensity_raw"],
@@ -666,12 +664,12 @@ def run_tabpfn_benchmark(df: pd.DataFrame | None = None, device: str = "mps", n_
         rows.append(row)
 
     results = pd.DataFrame(rows)
-    results.to_csv(DATA_DIR / "tabpfn_results.csv", index=False)
-    overlap.to_csv(DATA_DIR / "tabpfn_overlap.csv")
-    profile.to_csv(DATA_DIR / "tabpfn_low_propensity.csv")
+    results.to_csv(TABPFN_RESULTS_DIR / "tabpfn_results.csv", index=False)
+    overlap.to_csv(TABPFN_RESULTS_DIR / "tabpfn_overlap.csv")
+    profile.to_csv(TABPFN_RESULTS_DIR / "tabpfn_low_propensity.csv")
     if RESULTS_PATH.exists():
         linear = pd.read_csv(RESULTS_PATH)
-        pd.concat([linear, results], ignore_index=True).to_csv(DATA_DIR / "all_results.csv", index=False)
+        pd.concat([linear, results], ignore_index=True).to_csv(TABPFN_RESULTS_DIR / "all_results.csv", index=False)
     return results, overlap, profile
 
 
