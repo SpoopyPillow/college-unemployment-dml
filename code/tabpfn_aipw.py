@@ -1,7 +1,7 @@
 """TabPFN inside cross-fitted AIPW for the college -> unemployment question.
 """
 
-from __future__ import anntations
+from __future__ import annotations
 
 import os
 from pathlib import Path
@@ -13,7 +13,6 @@ from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin, clone
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import log_loss, root_mean_squared_error
-from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -23,15 +22,11 @@ from doubleml.utils import PSProcessorConfig
 from config import (
     CAT_COVS,
     CLEAN_DATA_PATH,
-    COVARIATES,
     EXTRA_PROP_OUTCOMES,
     EXTRA_WEEKS_OUTCOMES,
     FOLD_COL,
-    KEEP_COLS,
-    N_FOLDS,
     NUM_COVS,
     OUTCOME,
-    RAW_DATA_PATH,
     SEED,
     TREATMENT,
 )
@@ -41,39 +36,14 @@ DATA_DIR = ROOT / "data"
 FIGURES_DIR = ROOT / "report" / "figures"
 CLEAN_PATH = DATA_DIR / "nlsy97_clean.pkl"
 RESULTS_PATH = DATA_DIR / "member3_aipw_results.csv"
-INVALID_LABELS = ["Invalid Skip", "Non-interview", "Unknown", ""]
 CLIP = 0.01
 Z95 = float(norm.ppf(0.975))
-
-
-def build_analysis_sample(seed: int = SEED, n_folds: int = N_FOLDS) -> pd.DataFrame:
-    """Same cleaning and shared folds as ``01_preprocessing.ipynb``."""
-    raw = pd.read_csv(DATA_DIR / RAW_DATA_PATH.name)
-    clean = raw[KEEP_COLS].replace(INVALID_LABELS, np.nan)
-    n_missing_y = int(clean[OUTCOME].isna().sum())
-    dropped_rate = float(clean.loc[clean[OUTCOME].isna(), TREATMENT].mean())
-    clean = clean.dropna(subset=[OUTCOME, TREATMENT]).copy().reset_index(drop=True)
-    clean[TREATMENT] = clean[TREATMENT].astype(int)
-    clean[OUTCOME] = clean[OUTCOME].astype(float)
-
-    splitter = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=seed)
-    clean[FOLD_COL] = -1
-    for fold_id, (_, test_idx) in enumerate(splitter.split(clean, clean[TREATMENT])):
-        clean.loc[test_idx, FOLD_COL] = fold_id
-    if (clean[FOLD_COL] < 0).any():
-        raise RuntimeError("Shared fold assignment left some rows unassigned.")
-
-    clean.attrs["n_missing_y"] = n_missing_y
-    clean.attrs["college_rate_missing_y"] = dropped_rate
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    clean.to_pickle(CLEAN_PATH)
-    return clean
 
 
 def load_analysis_sample() -> pd.DataFrame:
     path = CLEAN_PATH if CLEAN_PATH.exists() else Path(CLEAN_DATA_PATH)
     if not path.exists():
-        return build_analysis_sample()
+        raise FileNotFoundError(f"Cleaned dataset not found at {path}. Run 01_preprocessing.ipynb first.")
     return pd.read_pickle(path)
 
 
@@ -287,14 +257,15 @@ def fit_doubleml(X, y, a, fold_ids, ml_g, ml_m, clip: float = CLIP):
     data = dml.DoubleMLData(frame, y_col="y", d_cols="a", force_all_x_finite="allow-nan")
     model = dml.DoubleMLIRM(
         data,
-        ml_g=clone(ml_g),
-        ml_m=clone(ml_m),
+        ml_g=ml_g,
+        ml_m=ml_m,
         n_folds=len(np.unique(fold_ids)),
         score="ATE",
+        draw_sample_splitting=False,
         ps_processor_config=PSProcessorConfig(clipping_threshold=clip),
     )
     model.set_sample_splitting(shared_splits(fold_ids))
-    model.fit()
+    model.fit(store_predictions=True)
     return model
 
 
@@ -708,10 +679,8 @@ def run_tabpfn_benchmark(df: pd.DataFrame | None = None, device: str = "mps", n_
 
 
 if __name__ == "__main__":
-    sample = build_analysis_sample()
+    sample = load_analysis_sample()
     profile = outcome_profile(sample)
-    print("Dropped rows missing Y:", sample.attrs.get("n_missing_y"))
-    print("College rate among dropped Y:", round(sample.attrs.get("college_rate_missing_y", np.nan), 4))
     print(profile["unemployment"].round(4).to_string())
     print(profile["labor_shares"].round(4).to_string())
     print("Figure:", save_outcome_figure(sample))
