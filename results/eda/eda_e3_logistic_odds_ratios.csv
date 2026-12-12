@@ -1,0 +1,35 @@
+term,label,unit,odds_ratio,ci_low,ci_high,ci_excludes_1
+age97,Age in 1997,per year,0.9852781590107014,0.9414289417645341,1.0366735722312113,False
+father_educ_years_missing,Father's education (yrs): missing,missing vs observed,1.1040319191650776,0.8931312780994811,1.374425630573286,False
+father_educ_years,Father's education (yrs),per year,1.0846323306556112,1.0495178442159447,1.1179045316694394,True
+mother_educ_years_missing,Mother's education (yrs): missing,missing vs observed,1.0300288935507589,0.7661165694150581,1.3514384781092317,False
+mother_educ_years,Mother's education (yrs),per year,1.1017329748509463,1.0674398110662933,1.143805744078854,True
+parinc_missing,Parents' income ($): missing,missing vs observed,0.952324244535224,0.7364569158901394,1.2800713380103608,False
+intact_missing,Lives with both parents: missing,missing vs observed,0.7115756601685342,0.37244330808470283,1.6404287700261213,False
+intact,Lives with both parents,yes vs no,1.5573661349174148,1.3167996434016254,1.852560327032228,True
+sibsz_missing,Number of siblings: missing,missing vs observed,1.9935750347773438,0.8540845738109422,3.684728454859302,False
+sibsz,Number of siblings,per sibling,1.0015744299096356,0.9749975732198288,1.0273337578572437,False
+asvab_mv_pct_missing,ASVAB percentile: missing,missing vs observed,0.8655898986011535,0.6800856267372565,1.0993453335643304,False
+grades8th,8th-grade grades,per grade point,1.7482664748820398,1.5532313781448681,1.9821461733920713,True
+hsprog,College-prep high school,yes vs no,2.0458094185339397,1.7800926779065716,2.353611394217993,True
+gpa,High-school GPA,per GPA point,2.297133719237376,1.9928166940252752,2.6047768234255098,True
+delinq,Delinquency index,per index point,0.8630090340637586,0.8205692750373333,0.9090643036950488,True
+tchgood,Teachers are good,agree vs not,1.1701675856504217,0.8378371803656661,1.5349755583745055,False
+schsafe,School is safe,agree vs not,1.5571441477193693,1.1659741362686453,1.9964944438715926,True
+res_children_age17,Children by 17,any vs none,0.2556484325107687,0.14333238734600473,0.5373736163304086,True
+female,Female,female vs male,1.1955808694971501,1.027479916669667,1.3720717154036193,True
+race: Black,Race: Black,vs Non-Black/Non-Hisp.,1.390166653439019,1.1509704235767722,1.6968522504193493,True
+race: Hispanic,Race: Hispanic,vs Non-Black/Non-Hisp.,1.0029678168556673,0.7997381995470203,1.2477117158947397,False
+race: Mixed Race (Non-Hispanic),Race: Mixed Race (Non-Hispanic),vs Non-Black/Non-Hisp.,1.1028142049162983,0.5816348846611568,2.147092663918701,False
+region: Missing/Outside U.S.,Region: Missing/Outside U.S.,vs South,1.708265098694711,0.8977687898092568,2.934756729746422,False
+region: North Central,Region: North Central,vs South,1.0259366357543114,0.837791745523155,1.23145393037209,False
+region: Northeast,Region: Northeast,vs South,1.4115938096849003,1.1750132273421965,1.7072084283477913,True
+region: West,Region: West,vs South,1.0996909377096513,0.8890165657000483,1.3379537844178877,False
+urban: Missing/Outside U.S.,Urban/rural: Missing/Outside U.S.,vs Urban,0.5623901743985996,0.3520447744539537,0.9666838403502173,True
+urban: Rural,Urban/rural: Rural,vs Urban,0.8283628659231073,0.6990574125263554,0.9937510883199608,True
+peers: About 25%,Peers planning college: About 25%,vs about half,0.7453800979370675,0.5458387339903348,1.0182785675084263,False
+peers: About 75%,Peers planning college: About 75%,vs about half,1.2216108090210651,1.0208855612093175,1.464582953917935,True
+peers: Almost all (>90%),Peers planning college: Almost all (>90%),vs about half,1.2356979434173467,1.0229569052798404,1.499925171494727,True
+peers: Almost none (<10%),Peers planning college: Almost none (<10%),vs about half,0.4418436485995577,0.27357196475803197,0.8907626279025341,True
+peers: Missing,Peers planning college: Missing,vs about half,0.5700537139411374,0.24098199248640534,1.5500299379019937,False
+ever_married_by_17,Ever married by 17,ever vs never,0.49049894273001615,0.23442871176384172,2.3739410541694967,False

@@ -131,8 +131,6 @@ class TabPFNOutcome(RegressorMixin, BaseEstimator):
         self.random_state = random_state
         self.n_estimators = n_estimators
         self.model_version = model_version
-        # About 37% of prop_Unemployed is exactly zero. This preset keeps the
-        # point mass at zero instead of spreading it through a plain squared-error fit.
         self.presets = presets
 
     def fit(self, X, y):
@@ -376,7 +374,7 @@ def outcome_profile(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     share_rows = []
     for label, mask in (("A=0", a == 0), ("A=1", a == 1)):
         row = {"group": label, "n": int(mask.sum())}
-        for col in EXTRA_PROP_OUTCOMES:
+        for col in [OUTCOME] + EXTRA_PROP_OUTCOMES:
             row[col] = float(df.loc[mask, col].mean())
         weeks = df.loc[mask, EXTRA_WEEKS_OUTCOMES].sum(axis=1)
         row["mean_total_weeks"] = float(weeks.mean())
@@ -420,7 +418,7 @@ def save_outcome_figure(df: pd.DataFrame, path: Path | None = None) -> Path:
     axes[1].set_ylabel("Proportion of weeks unemployed")
     axes[1].set_title("Center and spread")
     fig.tight_layout()
-    fig.savefig(path, dpi=160)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
     return path
 
@@ -570,6 +568,7 @@ def run_linear_benchmark(df: pd.DataFrame | None = None):
         rows.append(row)
 
     results = pd.DataFrame(rows)
+    TABPFN_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     results.to_csv(RESULTS_PATH, index=False)
     overlap.to_csv(TABPFN_RESULTS_DIR / "propensity_overlap.csv")
     profile.to_csv(TABPFN_RESULTS_DIR / "low_propensity.csv")
@@ -614,6 +613,7 @@ def run_tabpfn_benchmark(df: pd.DataFrame | None = None, device: str = "mps", n_
     treatment = df[TREATMENT].to_numpy()
     overlap = overlap_table(nuis["propensity_raw"], treatment)
     profile = low_propensity_profile(df, nuis["propensity_raw"])
+    TABPFN_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     np.savez(
         TABPFN_RESULTS_DIR / "oof_tabpfn_aipw.npz",
         g0=nuis["g0"],

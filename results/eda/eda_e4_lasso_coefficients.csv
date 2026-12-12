@@ -1,0 +1,54 @@
+feature,coef_best,coef_1se,kept_best,kept_1se
+gpa,0.6048748028143244,0.5591162513594417,True,True
+grades8th,0.45478771499768916,0.4252948014736252,True,True
+asvab_mv_pct,0.42838794297205707,0.4070543712215101,True,True
+hsprog,0.33414259780973987,0.323125038991379,True,True
+mother_educ_years,0.27289514995640757,0.24951070137880935,True,True
+delinq,-0.2445530837979272,-0.21130939634202875,True,True
+father_educ_years,0.22162279333970947,0.20875172250689136,True,True
+parinc,0.1964971897983377,0.18565193385241502,True,True
+res_children_age17,-0.31345774359348916,-0.17696140502408783,True,True
+intact,0.2203077066331237,0.15964416104399085,True,True
+schsafe,0.13909221404288177,0.09648439053181641,True,True
+region_age17_Northeast,0.09532772983043025,0.07406467507302272,True,True
+urban_rural_age17_Urban,0.08629952848341096,0.06517151382100789,True,True
+peers_aspiration_college_Almost all (>90%),0.07589111207681704,0.05647749600271201,True,True
+peers_aspiration_college_About 25%,-0.08890767785990003,-0.05522971581617876,True,True
+peers_aspiration_college_About 75%,0.08464125776678368,0.05486477391099746,True,True
+sex_M,-0.04021531660925214,-0.049821746193522816,True,True
+peers_aspiration_college_Almost none (<10%),-0.11862014502835615,-0.04496029326913804,True,True
+marstat_age17_Never married,0.07811009737948395,0.0369121503040659,True,True
+missingindicator_sibsz,0.09247523630861104,0.03426481064400739,True,True
+race_Black,0.11157298427363659,0.021088611376366098,True,True
+urban_rural_age17_infrequent_sklearn,0.031510562055382475,0.015230699329256905,True,True
+missingindicator_gpa,-0.04564869368251836,-0.010423176524162135,True,True
+missingindicator_delinq,-0.07336220113056106,-0.009429326161194337,True,True
+tchgood,0.03653598450904124,0.0049348635968359715,True,True
+urban_rural_age17_Missing,-0.058735878090833936,-0.0011651870931134992,True,True
+region_age17_infrequent_sklearn,0.00631851268176853,0.0008538230026150069,True,True
+sex_F,0.04476992999277874,0.0006728118970666375,True,True
+age97,-0.019927819761402243,0.0,True,False
+missingindicator_grades8th,0.002622351456003133,0.0,True,False
+missingindicator_asvab_mv_pct,-0.030758926763884566,0.0,True,False
+missingindicator_intact,0.0,0.0,False,False
+missingindicator_parinc,0.0,0.0,False,False
+missingindicator_father_educ_years,0.018054884819934523,0.0,True,False
+missingindicator_mother_educ_years,0.0,0.0,False,False
+sibsz,0.0,0.0,False,False
+missingindicator_tchgood,-0.004379052650634484,0.0,True,False
+region_age17_South,-0.02528421711187748,0.0,True,False
+region_age17_North Central,-0.007288786191983248,0.0,True,False
+region_age17_Missing,0.05956272779501153,0.0,True,False
+race_Non-Black / Non-Hispanic,0.0,0.0,False,False
+race_Hispanic,0.0,0.0,False,False
+race_Mixed Race (Non-Hispanic),0.002644086535784108,0.0,True,False
+missingindicator_res_children_age17,0.0,0.0,False,False
+missingindicator_schsafe,-0.02630680781873678,0.0,True,False
+missingindicator_hsprog,0.003858243813467469,0.0,True,False
+urban_rural_age17_Rural,0.0,0.0,False,False
+region_age17_West,0.0,0.0,False,False
+peers_aspiration_college_About half (50%),0.0,0.0,False,False
+peers_aspiration_college_Missing,-0.03767175369064751,0.0,True,False
+marstat_age17_Married,-0.0006722534184524418,0.0,True,False
+marstat_age17_Missing,0.0,0.0,False,False
+marstat_age17_infrequent_sklearn,0.0,0.0,False,False

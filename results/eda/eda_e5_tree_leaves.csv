@@ -1,0 +1,18 @@
+rule,n,completion_rate
+asvab_mv_pct > 66.66 AND gpa > 3.25 AND mother_educ_years > 13.50 AND grades8th > 3.75,405,0.8691358024691358
+asvab_mv_pct > 66.66 AND gpa > 3.25 AND mother_educ_years <= 13.50 AND father_educ_years > 15.50,69,0.7971014492753623
+asvab_mv_pct <= 66.66 AND hsprog > 0.50 AND gpa > 3.25 AND mother_educ_years > 15.50,129,0.751937984496124
+asvab_mv_pct <= 66.66 AND hsprog <= 0.50 AND grades8th > 2.75 AND father_educ_years > 13.50 AND gpa > 3.75,54,0.7222222222222222
+asvab_mv_pct > 66.66 AND gpa > 3.25 AND mother_educ_years > 13.50 AND grades8th <= 3.75,254,0.6732283464566929
+asvab_mv_pct > 66.66 AND gpa > 3.25 AND mother_educ_years <= 13.50 AND father_educ_years <= 15.50 AND grades8th > 3.75,220,0.5909090909090909
+asvab_mv_pct > 66.66 AND gpa <= 3.25 AND father_educ_years > 15.50,196,0.5051020408163265
+asvab_mv_pct <= 66.66 AND hsprog > 0.50 AND gpa <= 3.25 AND grades8th > 2.75 AND parinc > 65750.00,123,0.4796747967479675
+asvab_mv_pct <= 66.66 AND hsprog > 0.50 AND gpa > 3.25 AND mother_educ_years <= 15.50,456,0.42105263157894735
+asvab_mv_pct > 66.66 AND gpa <= 3.25 AND father_educ_years <= 15.50 AND hsprog > 0.50,199,0.3768844221105528
+asvab_mv_pct > 66.66 AND gpa > 3.25 AND mother_educ_years <= 13.50 AND father_educ_years <= 15.50 AND grades8th <= 3.75,196,0.3622448979591837
+asvab_mv_pct <= 66.66 AND hsprog <= 0.50 AND grades8th > 2.75 AND father_educ_years > 13.50 AND gpa <= 3.75,307,0.28338762214983715
+asvab_mv_pct <= 66.66 AND hsprog > 0.50 AND gpa <= 3.25 AND grades8th > 2.75 AND parinc <= 65750.00,296,0.23986486486486486
+asvab_mv_pct > 66.66 AND gpa <= 3.25 AND father_educ_years <= 15.50 AND hsprog <= 0.50,314,0.1592356687898089
+asvab_mv_pct <= 66.66 AND hsprog > 0.50 AND gpa <= 3.25 AND grades8th <= 2.75,371,0.1347708894878706
+asvab_mv_pct <= 66.66 AND hsprog <= 0.50 AND grades8th > 2.75 AND father_educ_years <= 13.50,1292,0.11919504643962849
+asvab_mv_pct <= 66.66 AND hsprog <= 0.50 AND grades8th <= 2.75,2545,0.04165029469548134
