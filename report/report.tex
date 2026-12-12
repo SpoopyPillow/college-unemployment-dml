@@ -12,6 +12,7 @@
 \usepackage[font=small,labelfont=bf,skip=4pt]{caption}
 \usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
+\usepackage{icomma}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
@@ -54,11 +55,24 @@
 
 \section{Introduction}
 % State the scientific questions, motivation, and main contributions.
+College graduates experience substantially lower unemployment in early adulthood than non-graduates, but it unclear how much of that gap is caused by the degree itself rather the pre-college disparities in academic ability and socioeconomic background. Using data from NLS97 ($n=7,426$), we will determine the traits driving college completion by age 25, and then apply double machine learning to estimate the causal effect of a degree on early unemployment.
+
+To understand the characteristics of individuals who complete a four-year degree by age 25, we estimate the probability of them obtaining a degree using their 20 pre-college covariates, i.e., the propensity $\pi(X) = P(A=1 \mid X)$, across various learners (e.g., Lasso, CART, Random Forest, Gradient Boosting, TabPFN). Then, we apply Leave-One-Covariate-Out (LOCO) and partial dependency to identify the covariates explaining college completion.
+
+Next, we use the confounder effects to establish a casual relationship between earning a college degree and the proportion of weeks in unemployment. Combining the propensity models $\hat{\pi}(X)$ with regression outcomes for the predicted counterfactual degree $\hat{\mu}_1(X)$ and non-degree $\hat{\mu}_0(X)$ outcomes, known as nuisances, we estimate the population average treatment effect (PATE) $\psi = \bb{E}\bracks*{Y^1 - Y^0}$ using cross-fitted 5-fold augmented inverse probability weighting (AIPW) of the sample,
+\begin{align*}
+  \hat{\psi}_{\text{AIPW}} = \frac{1}{n}\sum_{i=1}^n \bracks*{\hat{\mu}_1(X_i) - \hat{\mu}_0(X_i) + \frac{A_i(Y_i - \hat{\mu}_1(X_i))}{\hat{\pi}(X_i)} - \frac{(1 - A_i)(Y_i - \hat{\mu}_0(X_i))}{1 - \hat{\pi}(X_i)}},
+\end{align*}
+which is $\sqrt{n}$-consistent and asymptotically normal provided the product of the propensity and model outcome error shrink faster than $n^{-1/2}$.
+
+We find that pre-college academic preparation, including the individual's high-school GPA, whether their recent high-school is a college prep, their 8th grade grades, and ASVAB percentile rank, play the biggest role in determining whether the student graduated or not. Lasso logistic regression, achieving an $\text{AUC}=0.879$, performed similarly to more flexible models such as TabPFN with $\text{AUC}=0.881$, indicating that college completion generally has a linear relationship with its covariates. When analyzing LOCO importance for random forest, dropping these academic covaraites increase the held-out log-loss by $0.070$, compared with $0.020$ for family background (e.g., parent education, income) and $<0.0010$ for demographics (e.g., sex, rage, age) and school environment (e.g., teachers, safety).
+
+Analyzing the graduation effect on unemployment proportion, the unadjusted unemployment is $3.52$ percentage points (pp) lower among college graduates ($2.04\%$ vs.\ $5.56\%$). However, confounding accounts for more than half of this gap. On the full sample, over half of the non-graduates have near-zero graduation probabilities, which introduces bias when clipping and inflates the sampling errors when conducint AIPW. When focusing only on individuals whose predicted propensites fall in the range $\bracks{0.05, 0.95}$ ($n=4,406$), i.e., individuals with a $>5\%$ chance of graduating or not graduating, and conducting AIPW across varying flexibility learners, including a pre-fitted tabular transformer, TabPFN, all learners converge on a $-1.40$ to $-1.61$ pp reduction in unemployment proportion when earning a college degree.
 
 \section{Data and Exploratory Analysis}
 % Describe the data, variables, missingness, and relevant exploratory findings.
 
-\section{Statistical methods}
+\section{Statistical Methods}
 % Explain preprocessing, models, tuning, validation, and relevant assumptions.
 
 \section{Results}
