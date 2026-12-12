@@ -1,0 +1,80 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\intextsep}{6pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\columnsep}{15pt}
+\setlist{nosep,leftmargin=1.5em}
+
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titleformat{\subsection}{\normalfont\small\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\DeclarePairedDelimiter\parens{\lparen}{\rparen}
+\DeclarePairedDelimiter{\braces}{\lbrace}{\rbrace}
+\DeclarePairedDelimiter{\bracks}{\lbrack}{\rbrack}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\clip}{clip}
+
+\newcommand{\bb}[1]{\mathbb{#1}}
+\newcommand{\m}[1]{\mathbf{#1}}
+\newcommand{\p}[1]{\parens*{#1}}
+\newcommand{\indep}{\perp \!\!\! \perp}
+
+\graphicspath{{figures/}{../report/figures/}}
+
+\begin{document}
+
+\begin{center}
+  {\small\bfseries STAT 486 Report\par}
+  \vspace{4pt}
+  {\LARGE\bfseries Your Final Project Title\par}
+  \vspace{5pt}
+  {\normalsize Hu, Michael \quad Russo, Ethan \quad Sunkavelli, Prithvi\par}
+\end{center}
+\vspace{-4pt}
+
+\section{Introduction}
+% State the scientific questions, motivation, and main contributions.
+
+\section{Data and Exploratory Analysis}
+% Describe the data, variables, missingness, and relevant exploratory findings.
+
+\section{Statistical methods}
+% Explain preprocessing, models, tuning, validation, and relevant assumptions.
+
+\section{Results}
+% Report the main findings and uncertainty; refer to figures in the prose.
+
+\section{Diagnostics and Limitations}
+% Discuss diagnostics, sensitivity, possible bias, and limits of interpretation.
+
+\section{Conclusion}
+% Answer the scientific questions directly and give a concise takeaway.
+
+\section*{References}
+% Replace these placeholders with the sources actually cited in your report.
+{\small
+[1] Author, A. (Year). \emph{Title of the data source or article}. Publisher.\par
+[2] Author, B. (Year). \emph{Title of a methods reference}. Journal, volume, pages.
+}
+
+\end{document}
