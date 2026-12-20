@@ -54,7 +54,7 @@
 \vspace{-4pt}
 
 \section{Introduction}
-% State the goal
+% State the research question
 College graduates experience substantially lower unemployment in early adulthood than non-graduates, but it is unclear how much of that gap is caused by the degree itself rather than pre-college disparities in ability and background. Using data from NLSY97 ($n=7,426$), we will determine the traits driving college completion by age 25 with Leave-One-Covariate-Out (LOCO) importance and partial dependence, then apply double machine learning to estimate the causal effect of a degree on early unemployment.
 
 \section{Data and Exploratory Analysis}
@@ -72,9 +72,9 @@ The outcome \texttt{prop\_Unemployed} divides unemployed weeks by all observed p
 
 \begin{figure}[b]
   \centering
-  \includegraphics[width=\linewidth]{fig1_goal1_loco_pd.pdf}
+  \includegraphics[width=\linewidth]{loco_partial_dependence.pdf}
   \caption{(a) Increase in random-forest held-out log-loss when each covariate group is dropped (95\% CI). (b) Partial dependence.}
-  \label{fig:goal1}
+  \label{fig:loco_pd}
 \end{figure}
 
 \section{Statistical Methods}
@@ -89,24 +89,24 @@ We then estimate the population average treatment effect (PATE) $\psi = \bb{E}\b
 which is $\sqrt{n}$-consistent and asymptotically normal provided the product of the propensity and outcome estimation errors shrinks faster than $n^{-1/2}$, with $95\%$ confidence interval $\hat{\psi}_{\text{AIPW}} \pm 1.96 \sqrt{\widehat{\Var}\p{\hat{f}}/n}$.
 
 % Clipping and overlap
-We evaluate AIPW via \texttt{DoubleMLIRM} across the five nuisance learner pairs in Table~\ref{tab:results}. Since many $\hat{\pi}(X)$ are close to $0$ and inflate the weights, we compare clipping thresholds $c \in \{0.01, 0.05, 0.10\}$ on the full sample. We also refit all five learners on the common-support subset with out-of-fold TabPFN propensities in $\bracks{0.05, 0.95}$ ($n = 4,406$).
+We evaluate AIPW via \texttt{DoubleMLIRM} across the five nuisance learner pairs in Table~\ref{tab:aipw_estimates}. Since many $\hat{\pi}(X)$ are close to $0$ and inflate the weights, we compare clipping thresholds $c \in \{0.01, 0.05, 0.10\}$ on the full sample. We also refit all five learners on the common-support subset with out-of-fold TabPFN propensities in $\bracks{0.05, 0.95}$ ($n = 4,406$).
 
 \section{Results}
 % Propensity model performance, LOCO and partial dependence
-TabPFN achieves the best out-of-fold AUC ($0.8814$), followed closely by gradient boosting and Lasso logistic regression ($0.8789$), while pruned CART performs worse ($0.8372$). Since Lasso nearly matches more flexible models, college completion appears to have a largely linear relationship with the covariates. Dropping the academic group (high-school GPA, 8th-grade grades, ASVAB percentile, and college-prep track) increases the held-out log-loss by $0.070$, compared with $0.020$ for family background and less than $0.003$ for the other groups (Figure~\ref{fig:goal1}a). The predicted probability of graduating rises with high-school GPA (mostly flat below $2.5$ before rising quickly), 8th-grade grades, and parental education (Figure~\ref{fig:goal1}b), while race and sex add little beyond these.
+TabPFN achieves the best out-of-fold AUC ($0.8814$), followed closely by gradient boosting and Lasso logistic regression ($0.8789$), while pruned CART performs worse ($0.8372$). Since Lasso nearly matches more flexible models, college completion appears to have a largely linear relationship with the covariates. Dropping the academic group (high-school GPA, 8th-grade grades, ASVAB percentile, and college-prep track) increases the held-out log-loss by $0.070$, compared with $0.020$ for family background and less than $0.003$ for the other groups (Figure~\ref{fig:loco_pd}a). The predicted probability of graduating rises with high-school GPA (mostly flat below $2.5$ before rising quickly), 8th-grade grades, and parental education (Figure~\ref{fig:loco_pd}b), while race and sex add little beyond these.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig2_overlap_aipw.pdf}
+  \includegraphics[width=\linewidth]{propensity_overlap_aipw.pdf}
   \caption{(a) Cross-fitted TabPFN propensity scores by college status. (b) Unadjusted, regression, and AIPW estimates (95\% CIs).}
-  \label{fig:goal2}
+  \label{fig:overlap_aipw}
 \end{figure}
 
 \begin{wraptable}{r}{0.47\textwidth}
   \centering\small
   \vspace{-8pt}
   \caption{Propensity AUC and AIPW effect, pp (SE).}
-  \label{tab:results}
+  \label{tab:aipw_estimates}
   \begin{tabular}{@{}lccc@{}}
     \toprule
     Learner & AUC & Full sample & Overlap \\
@@ -121,7 +121,7 @@ TabPFN achieves the best out-of-fold AUC ($0.8814$), followed closely by gradien
   \vspace{-6pt}
 \end{wraptable}
 % AIPW and clipping results
-Adjusting for covariates cuts the $-3.52$ pp gap roughly in half (Figure~\ref{fig:goal2}b, Table~\ref{tab:results}). On the full sample with $c = 0.01$, four of the five AIPW learners estimate a $-1.45$ to $-1.58$ pp reduction with $95\%$ confidence intervals entirely below zero. However, TabPFN gives $-0.67$ pp with a much larger standard error, so its confidence interval ($[-2.20, 0.87]$ pp) crosses zero. This gap comes from left-tail positivity violations rather than outcome-model disagreement. Over half of the non-graduates have $\hat{\pi}(X) < 0.05$ (Figure~\ref{fig:goal2}a), and TabPFN predicts $\hat{\pi}(X) \le 0.01$ for $810$ observations, including $11$ college graduates, so dividing their residuals by $0.01$ inflates the weights and sampling errors. Larger clipping thresholds ($c = 0.05, 0.10$) lower the standard errors but pull the estimates down to $-2.07$ to $-2.53$ pp, adding bias by replacing true low propensity scores with artificially large ones.
+Adjusting for covariates cuts the $-3.52$ pp gap roughly in half (Figure~\ref{fig:overlap_aipw}b, Table~\ref{tab:aipw_estimates}). On the full sample with $c = 0.01$, four of the five AIPW learners estimate a $-1.45$ to $-1.58$ pp reduction with $95\%$ confidence intervals entirely below zero. However, TabPFN gives $-0.67$ pp with a much larger standard error, so its confidence interval ($[-2.20, 0.87]$ pp) crosses zero. This gap comes from left-tail positivity violations rather than outcome-model disagreement. Over half of the non-graduates have $\hat{\pi}(X) < 0.05$ (Figure~\ref{fig:overlap_aipw}a), and TabPFN predicts $\hat{\pi}(X) \le 0.01$ for $810$ observations, including $11$ college graduates, so dividing their residuals by $0.01$ inflates the weights and sampling errors. Larger clipping thresholds ($c = 0.05, 0.10$) lower the standard errors but pull the estimates down to $-2.07$ to $-2.53$ pp, adding bias by replacing true low propensity scores with artificially large ones.
 
 % Overlap propensity results
 On the $\bracks{0.05, 0.95}$ subset, which keeps $94.5\%$ of graduates while dropping $52.4\%$ of non-graduates, all five learners agree on a reduction between $-1.40$ pp (TabPFN) and $-1.61$ pp (linear) (about $0.8$ fewer unemployed weeks per year) with standard errors roughly halved.
@@ -140,4 +140,3 @@ Academic preparation plays the largest role in college completion, and a degree 
 }
 
 \end{document}
-
