@@ -1,0 +1,102 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{wrapfig}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\intextsep}{7pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\columnsep}{17pt}
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+
+\newcommand{\indep}{\perp\!\!\!\perp}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\begin{center}
+  {\small\bfseries STAT 486 Report\par}
+  \vspace{5pt}
+  {\LARGE\bfseries Who Finishes College, and Does It Reduce Unemployment?\par}
+  \vspace{6pt}
+  {\normalsize Michael Hu \quad Ethan Russo \quad Prithvi Sunkavelli\par}
+\end{center}
+\vspace{-5pt}
+
+\section{Introduction}
+College graduates experience substantially lower unemployment in early adulthood than non-graduates, but it is unclear how much of that gap is caused by the degree itself rather than the pre-college disparities in academic ability and socioeconomic background. Using data from NLSY97 ($n=7{,}426$), we determine the traits driving college completion by age 25, and then apply double machine learning to estimate the causal effect of a degree on early unemployment.
+
+\section{Data and exploratory analysis}
+The data come from the National Longitudinal Survey of Youth 1997 (NLSY97), which contains $N=7{,}741$ respondents. After removing those missing college completion (the treatment $A$) or the proportion of unemployed weeks (the outcome $Y$), we obtained $n=7{,}426$ individuals, $1{,}858$ ($25.02\%$) of whom completed a four-year degree by age 25. All models use 20 pre-college variables and one 5-fold split stratified on college completion.
+
+Unadjusted completion rates with $95\%$ basic bootstrap confidence intervals show strong baseline confounding, as graduation rises from $0.0\%$ at a $0.0$ high-school GPA to $65.5\%$ ($[62.6\%, 68.5\%]$) at a $4.0$ GPA. Missingness is not random (respondents missing father's education graduate at $15.1\%$ vs.\ $27.4\%$), so we use in-fold imputation with missingness indicators. The outcome, the share of observed post-age-25 weeks unemployed, has $37.07\%$ exact zeros, and graduates average $2.04\%$ versus $5.56\%$ for non-graduates, an unadjusted gap of $-3.52$ percentage points (pp).
+
+\begin{figure}[b]
+  \centering
+  \includegraphics[width=\linewidth]{fig1_goal1_loco_pd.pdf}
+  \caption{(a) Increase in random-forest held-out log-loss when each covariate group is dropped (95\% CI). (b) Partial dependence.}
+  \label{fig:goal1}
+\end{figure}
+
+\section{Statistical methods}
+To identify the predictors of college completion, we model the propensity score $\pi(X) = P(A=1 \mid X)$ with logistic, Lasso logistic, pruned CART, random forest, gradient boosting, and TabPFN, evaluating out-of-fold ROC AUC and log-loss. To interpret the flexible models, we apply Leave-One-Covariate-Out (LOCO) importance, the increase in the random forest's held-out log-loss after dropping each domain group, alongside partial dependence plots.
+
+We then estimate the population average treatment effect (PATE) $\psi = \mathbb{E}[Y^1 - Y^0]$ under conditional ignorability ($A \indep Y^a \mid X$), positivity ($0 < \pi(X) < 1$), and SUTVA, using 5-fold cross-fitted augmented inverse probability weighting (AIPW),
+\[
+  \hat\psi=\tfrac{1}{n}\textstyle\sum_i \hat f_i, \qquad \hat f_i=\hat{\mu}_1(X_i) - \hat{\mu}_0(X_i) + \tfrac{A_i\{Y_i - \hat{\mu}_1(X_i)\}}{\hat{\pi}(X_i)} - \tfrac{(1 - A_i)\{Y_i - \hat{\mu}_0(X_i)\}}{1 - \hat{\pi}(X_i)},
+\]
+which is $\sqrt{n}$-consistent and asymptotically normal provided the product of the propensity and outcome estimation errors shrinks faster than $n^{-1/2}$, giving the $95\%$ CI $\hat\psi\pm1.96\sqrt{\widehat{\mathrm{Var}}(\hat f)/n}$. We evaluate AIPW via \texttt{DoubleMLIRM} across the five nuisance learner pairs in Table~\ref{tab:results}, first on the full sample with $\hat{\pi}$ clipped to $[0.01, 0.99]$, then on the common-support subset whose out-of-fold TabPFN propensities fall within $[0.05, 0.95]$ ($n = 4{,}406$).
+
+\section{Results}
+Most models perform similarly (Table~\ref{tab:results}). TabPFN performs best ($\text{AUC} = 0.881$), but Lasso logistic regression is close ($\text{AUC} = 0.879$), so college completion appears largely linear in the covariates. Dropping the academic group (GPA, 8th-grade grades, ASVAB, college-prep) increases the held-out log-loss by $0.070$, compared with $0.020$ for family background and under $0.003$ for every other group (Figure~\ref{fig:goal1}a). The predicted probability of graduating stays flat below a $2.5$ GPA before rising quickly (Figure~\ref{fig:goal1}b), and race and sex add almost no information beyond academics and family.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig2_overlap_aipw.pdf}
+  \caption{(a) Cross-fitted TabPFN propensity scores by college status. (b) Unadjusted, regression, and AIPW estimates (95\% CIs).}
+  \label{fig:goal2}
+\end{figure}
+
+\begin{wraptable}{r}{0.5\textwidth}
+  \centering\small
+  \vspace{-8pt}
+  \caption{Propensity AUC and AIPW estimates, pp (SE).}
+  \label{tab:results}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Learner & AUC & Full sample & Overlap \\
+    \midrule
+    Ridge/logistic & 0.878 & $-1.45$ (0.56) & $-1.61$ (0.22) \\
+    Random forest  & 0.876 & $-1.58$ (0.29) & $-1.54$ (0.19) \\
+    Boosting       & 0.879 & $-1.45$ (0.44) & $-1.47$ (0.23) \\
+    Stacked        & 0.880 & $-1.55$ (0.49) & $-1.58$ (0.21) \\
+    TabPFN         & 0.881 & $-0.67$ (0.78) & $-1.40$ (0.26) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{-6pt}
+\end{wraptable}
+Adjusting for covariates cuts the $-3.52$ pp gap roughly in half (Figure~\ref{fig:goal2}b). On the full sample, four AIPW learners estimate a $-1.45$ to $-1.58$ pp reduction, but TabPFN gives $-0.67$ pp with a CI ($[-2.20, 0.87]$) that crosses zero. This gap comes from left-tail positivity violations, not outcome-model disagreement (Figure~\ref{fig:goal2}a). TabPFN predicts $\hat{\pi}(X) \le 0.01$ for $810$ observations, including $11$ graduates, so dividing their residuals by $0.01$ inflates the weights. On the $[0.05, 0.95]$ subset, which keeps $94.5\%$ of graduates while dropping $52.4\%$ of non-graduates, all five learners agree on a $-1.40$ to $-1.61$ pp reduction (about $0.8$ fewer unemployed weeks per year).
+
+\section{Diagnostics and limitations}
+The stacked ensemble stays within $0.15$ pp under median imputation, 10-fold cross-fitting, and a new seed, while larger clipping thresholds bias estimates to $-2.07$ to $-2.53$ pp. Ignorability cannot be guaranteed, the overlap estimate covers only respondents with realistic overlap, and sampled siblings may make standard errors too small.
+
+\section{Conclusion}
+Academic preparation plays the largest role in college completion, and for individuals with a realistic chance of graduating, completing a degree by age 25 reduces early unemployment by $1.40$ to $1.61$ pp.
+
+\section*{References}
+{\small
+[1] U.S. Bureau of Labor Statistics, NLSY97. [2] Ding (2023), \emph{A First Course in Causal Inference}. [3] Lei et al.\ (2018), Distribution-free predictive inference, \emph{JASA} 113.\par
+}
+
+\end{document}
